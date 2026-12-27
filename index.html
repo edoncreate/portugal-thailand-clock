@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portugal ↔ Tailândia | Horas</title>
+<style>
+:root{color-scheme:light;--ink:#17202b;--muted:#667085;--line:#e6e9ee;--bg:#f5f7fa;--accent:#176b58}
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:var(--bg);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}main{max-width:760px;margin:auto}.top{margin-bottom:22px}.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}h1{font-size:clamp(25px,5vw,36px);line-height:1.1;margin:7px 0}.sub{color:var(--muted);margin:8px 0 0}.clocks{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card,.converter{background:white;border:1px solid var(--line);border-radius:18px;padding:22px}.city{font-size:14px;color:var(--muted);font-weight:650}.time{font-size:clamp(38px,8vw,58px);font-weight:750;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:7px 0 0}.date{color:var(--muted);font-size:14px}.offset{margin-top:14px;display:inline-block;background:#eaf4f1;color:var(--accent);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}.converter{margin-top:16px}.converter h2{font-size:20px;margin:0 0 5px}.hint{font-size:14px;color:var(--muted);margin:0 0 18px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-size:14px;font-weight:650;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #cfd5dd;border-radius:10px;font:inherit;color:var(--ink)}.result{margin-top:14px;padding:13px 15px;border-radius:12px;background:#f0f5f3;font-weight:650}.foot{color:var(--muted);font-size:13px;margin:15px 2px 0}@media(max-width:560px){.clocks,.fields{grid-template-columns:1fr}.card,.converter{padding:18px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="eyebrow">Relógio de trabalho · viagem</div><h1>Portugal ↔ Tailândia</h1><p class="sub">Horas em direto e conversor para marcares reuniões entre os dois fusos horários.</p></header>
+<section class="clocks" aria-label="Horas atuais">
+<div class="card"><div class="city">🇵🇹 Portugal continental · Lisboa</div><div class="time" id="pt-time">--:--:--</div><div class="date" id="pt-date">—</div><span class="offset" id="pt-zone">—</span></div>
+<div class="card"><div class="city">🇹🇭 Tailândia · Bangkok</div><div class="time" id="th-time">--:--:--</div><div class="date" id="th-date">—</div><span class="offset">UTC+7 · sem mudança de hora</span></div>
+</section>
+<section class="converter"><h2>Conversor de reuniões</h2><p class="hint">Escolhe uma data e hora num dos países. O outro lado é convertido automaticamente, incluindo a mudança de hora de Portugal.</p>
+<div class="fields"><div><label for="pt-input">A reunião é a esta hora em Portugal</label><input id="pt-input" type="datetime-local"></div><div><label for="th-input">Equivale a esta hora na Tailândia</label><input id="th-input" type="datetime-local"></div></div>
+<div class="result" id="summary" aria-live="polite">Seleciona uma data e hora para converter.</div>
+<p class="foot">Durante a tua viagem (dezembro–fevereiro), a Tailândia está 7 horas à frente de Portugal continental. No horário de verão português, a diferença passa a 6 horas.</p>
+</section>
+</main>
+<script>
+const PT='Europe/Lisbon', TH='Asia/Bangkok';
+const fmt=(zone,opts)=>new Intl.DateTimeFormat('pt-PT',{timeZone:zone,...opts});
+function parts(date,zone){const p=fmt(zone,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);return Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));}
+function pad(n){return String(n).padStart(2,'0')}
+function inputValue(p){return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`}
+function wallToDate(value,zone){const m=value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/);if(!m)return null;const target={year:+m[1],month:+m[2],day:+m[3],hour:+m[4],minute:+m[5],second:0};let guess=Date.UTC(target.year,target.month-1,target.day,target.hour,target.minute);for(let i=0;i<4;i++){const got=parts(new Date(guess),zone);const asUTC=Date.UTC(got.year,got.month-1,got.day,got.hour,got.minute,got.second);const want=Date.UTC(target.year,target.month-1,target.day,target.hour,target.minute,0);const diff=want-asUTC;guess+=diff;if(diff===0)break;}return new Date(guess);}
+function updateClocks(){const now=new Date();document.getElementById('pt-time').textContent=fmt(PT,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);document.getElementById('th-time').textContent=fmt(TH,{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);document.getElementById('pt-date').textContent=fmt(PT,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);document.getElementById('th-date').textContent=fmt(TH,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);const p=parts(now,PT),t=parts(now,TH);const diff=(Date.UTC(t.year,t.month-1,t.day,t.hour,t.minute)-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute))/3600000;document.getElementById('pt-zone').textContent=`Portugal · UTC${diff===7?'+0':'+1'} · diferença atual: ${diff}h`;}
+const pt=document.getElementById('pt-input'),th=document.getElementById('th-input'),summary=document.getElementById('summary');let busy=false;
+function convert(source){if(busy)return;busy=true;const val=source.value;if(!val){summary.textContent='Seleciona uma data e hora para converter.';busy=false;return;}const zone=source===pt?PT:TH;const date=wallToDate(val,zone);if(!date){busy=false;return;}const otherZone=source===pt?TH:PT;const other=source===pt?th:pt;other.value=inputValue(parts(date,otherZone));const a=fmt(PT,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);const b=fmt(TH,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);summary.textContent=`Portugal: ${a}  ↔  Tailândia: ${b}`;busy=false;}
+pt.addEventListener('input',()=>convert(pt));th.addEventListener('input',()=>convert(th));
+const now=new Date();pt.value=inputValue(parts(new Date(Math.ceil(now.getTime()/60000)*60000+3600000),PT));convert(pt);updateClocks();setInterval(updateClocks,1000);
+</script></body></html>
